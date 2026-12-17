@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Posts List{% endblock %}
+
+{% block content %}
+<h1>Posts List</h1>
+    <section>
+            {% for post in posts %}
+               <article class='post'>
+                <a href="{% url 'post_detail' post.slug %}">
+                    <h2>{{ post.title }}</h2>
+                </a>
+                <h2>{{ post.title }}</h2>
+                <p>{{ post.body }}</p>
+                <p>{{ post.date }}</p>
+               </article>
+            {% endfor %}
+    </section>
+{% endblock %}

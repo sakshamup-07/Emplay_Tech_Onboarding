@@ -14,8 +14,8 @@ class Order(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="orders",
-        null=True,
-        blank=True,
+        # null=True,
+        # blank=True,
     )
     item_name = models.CharField(max_length=120)
     quantity = models.PositiveIntegerField(default=1)
@@ -29,4 +29,4 @@ class Order(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Order {self.id} - {self.item_name}"
+        return f"Order {self.id} - {self.item_name} -  {self.user.id}"

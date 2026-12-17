@@ -1,0 +1,205 @@
+
+@if (isAuthenticated) {
+
+  <div class="app-container">
+
+    <aside class="sidebar">
+
+      <div class="brand">
+        <div class="brand-icon">K</div>
+        <span>KnowledgeDesk</span>
+      </div>
+
+      <button
+        class="new-chat"
+        (click)="createConversation()"
+        [disabled]="isLoadingConversations"
+      >
+        + New conversation
+      </button>
+
+      <div class="sidebar-section">
+
+        <p class="section-title">WORKSPACE</p>
+
+        <div class="sidebar-item active">
+          <span>◈</span>
+          Chat
+        </div>
+
+        <div class="sidebar-item">
+          <span>▤</span>
+          Documents
+        </div>
+
+      </div>
+
+      <div class="sidebar-section conversation-section">
+
+        <p class="section-title">YOUR CONVERSATIONS</p>
+
+        @if (isLoadingConversations) {
+          <p class="empty-text">Loading conversations...</p>
+        }
+
+        @else if (conversations.length === 0) {
+          <p class="empty-text">No conversations yet.</p>
+        }
+
+        @else {
+
+          @for (conversation of conversations; track conversation.id) {
+
+            <div class="conversation-item"
+     [class.active]="activeConversationId === conversation.id">
+
+  <button
+    class="conversation-select"
+    (click)="selectConversation(conversation.id)"
+  >
+    <span>◷</span>
+    <span class="conversation-title">
+      {{ conversation.title }}
+    </span>
+  </button>
+
+  <button
+    class="delete-conversation"
+    title="Delete conversation"
+    (click)="deleteConversation(conversation.id)"
+  >
+    ×
+  </button>
+
+</div>
+
+          }
+
+        }
+
+      </div>
+
+      <div class="sidebar-footer">
+
+        <div class="avatar">
+          {{ username.charAt(0).toUpperCase() }}
+        </div>
+
+        <div>
+          <strong>{{ username }}</strong>
+          <small>KnowledgeDesk user</small>
+        </div>
+
+        <button
+          class="new-chat logout-button"
+          (click)="logout()"
+        >
+          Logout
+        </button>
+
+      </div>
+
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+
+        <div>
+          <h2>Assistant</h2>
+          <p>Ask questions about your company knowledge</p>
+        </div>
+
+        <div class="status">
+          <span class="status-dot"></span>
+          Ready
+        </div>
+
+      </header>
+
+      <section class="chat-area">
+
+        @if (errorMessage) {
+          <p class="error-message">{{ errorMessage }}</p>
+        }
+
+        <div class="messages">
+
+          @if (isLoadingMessages) {
+            <p class="empty-text">Loading messages...</p>
+          }
+
+          @else {
+
+            @for (message of messages; track message.id) {
+
+              <div
+                class="message-row"
+                [class.user-row]="message.role === 'user'"
+              >
+
+                @if (message.role === 'assistant') {
+                  <div class="message-avatar">K</div>
+                }
+
+                <div class="message-content">
+
+                  <small>
+                    {{ message.role === 'user' ? 'You' : 'KnowledgeDesk' }}
+                  </small>
+
+                  <div class="message-bubble">
+                    {{ message.content }}
+                  </div>
+
+                </div>
+
+                @if (message.role === 'user') {
+                  <div class="user-avatar">
+                    {{ username.charAt(0).toUpperCase() }}
+                  </div>
+                }
+
+              </div>
+
+            }
+
+          }
+
+        </div>
+
+        <form class="input-area" (ngSubmit)="sendMessage()">
+
+          <input
+            type="text"
+            name="question"
+            [(ngModel)]="question"
+            placeholder="Ask KnowledgeDesk anything..."
+            autocomplete="off"
+            [disabled]="activeConversationId === null || isLoadingMessages"
+          />
+
+          <button
+            type="submit"
+            [disabled]="!question.trim() || activeConversationId === null"
+          >
+            Send ↑
+          </button>
+
+        </form>
+
+        <p class="disclaimer">
+          KnowledgeDesk can make mistakes. Verify important information.
+        </p>
+
+      </section>
+
+    </main>
+
+  </div>
+
+} @else {
+
+  <app-login (loginSuccess)="onLoginSuccess($event)" />
+
+}

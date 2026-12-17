@@ -125,3 +125,36 @@ def conversation_messages(request, conversation_id):
             return JsonResponse({"error": "Invalid JSON"}, status=400)
 
     return JsonResponse({"error": "Method not allowed"}, status=405)
+
+
+def delete_conversation(request, conversation_id):
+
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"error": "Authentication required"},
+            status=401
+        )
+
+    if request.method != "DELETE":
+        return JsonResponse(
+            {"error": "Method not allowed"},
+            status=405
+        )
+
+    try:
+        conversation = Conversation.objects.get(
+            id=conversation_id,
+            user=request.user
+        )
+
+    except Conversation.DoesNotExist:
+        return JsonResponse(
+            {"error": "Conversation not found"},
+            status=404
+        )
+
+    conversation.delete()
+
+    return JsonResponse({
+        "message": "Conversation deleted successfully"
+    })

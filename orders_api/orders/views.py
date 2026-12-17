@@ -2,7 +2,8 @@ import json
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from .models import Order
-
+from django.views.decorators.http import require_POST
+from django.contrib.auth import authenticate, login
 
 @csrf_exempt
 def orders_view(request):
@@ -20,12 +21,20 @@ def orders_view(request):
         return JsonResponse({"orders": data})
 
     if request.method == "POST":
-        data = json.loads(request.body)
+        try:
+            data = json.loads(request.body)
+            item_name = data["item_name"]
+            unit_price = data["unit_price"]
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON"}, status=400)
+        except KeyError:    
+            return JsonResponse({"error": "item_name and unit_price are required"}, status=400)
+
         order = Order.objects.create(
             user=request.user,
-            item_name=data["item_name"],
+            item_name=item_name,
             quantity=data.get("quantity", 1),
-            unit_price=data["unit_price"],
+            unit_price=unit_price,
         )
         return JsonResponse(
             {
@@ -59,11 +68,15 @@ def order_detail_view(request, order_id):
                 "status": order.status,
             }
         )
-
+    valid_statuses = {code for code, _ in Order._meta.get_field("status").choices}
+    
     if request.method == "PATCH":
         data = json.loads(request.body)
         if "status" in data:
-            order.status = data["status"]
+            new_status = data["status"]
+            if new_status not in valid_statuses:
+                return JsonResponse({"error": f"Invalid status. Valid statuses are: {', '.join(valid_statuses)}"}, status=400)
+            order.status = new_status
         if "quantity" in data:
             order.quantity = data["quantity"]
         order.save()
@@ -80,3 +93,23 @@ def order_detail_view(request, order_id):
     if request.method == "DELETE":
         order.delete()
         return JsonResponse({"deleted": True, "id": order_id}, status=200)
+
+@csrf_exempt
+@require_POST
+def api_login(request):
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+
+    username = data.get("username")
+    password = data.get("password")
+    if not username or not password:
+        return JsonResponse({"error": "username and password are required"}, status=400)
+
+    user = authenticate(request, username=username, password=password)
+    if user is None:
+        return JsonResponse({"error": "Invalid credentials"}, status=401)
+
+    login(request, user)
+    return JsonResponse({"message": "Logged in", "username": user.username}, status=200)

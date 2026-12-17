@@ -2,7 +2,7 @@
 import json
 
 from django.http import JsonResponse
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import ensure_csrf_cookie
 
 
@@ -71,4 +71,19 @@ def current_user(request):
     return JsonResponse({
         "user_id": request.user.id,
         "username": request.user.username
+    })
+
+
+def user_logout(request):
+
+    if request.method != "POST":
+        return JsonResponse(
+            {"error": "Method not allowed"},
+            status=405
+        )
+
+    logout(request)
+
+    return JsonResponse({
+        "message": "Logout successful"
     })
