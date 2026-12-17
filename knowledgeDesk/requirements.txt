@@ -17,3 +17,4 @@ google-genai
 langgraph
 
 pytest
+neo4j
