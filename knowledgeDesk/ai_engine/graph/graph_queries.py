@@ -24,6 +24,18 @@ def find_system_owner(system_name):
     return run_query(query, {"system_name": system_name})
 
 
+def find_team_members(team_name):
+
+    query = """
+    MATCH (e:Employee)-[:MEMBER_OF]->(t:Team)
+    WHERE toLower(t.name) = toLower($team_name)
+    RETURN e.name AS name, e.role AS role
+    ORDER BY e.name
+    """
+
+    return run_query(query, {"team_name": team_name})
+
+
 def find_system_in_question(question):
 
     query = """
@@ -41,5 +53,26 @@ def find_system_in_question(question):
 
         if system_name.lower() in question_lower:
             return system_name
+
+    return None
+
+
+def find_team_in_question(question):
+
+    query = """
+    MATCH (t:Team)
+    RETURN t.name AS team_name
+    """
+
+    teams = run_query(query)
+
+    question_lower = question.lower()
+
+    for item in teams:
+
+        team_name = item["team_name"]
+
+        if team_name.lower() in question_lower:
+            return team_name
 
     return None

@@ -1,4 +1,3 @@
-
 import time
 
 from documents.models import Document
@@ -11,7 +10,6 @@ def answer_question(question):
 
     total_start = time.perf_counter()
 
-    # 1. Get uploaded documents.
     document_ids = list(
         Document.objects.values_list("id", flat=True)
     )
@@ -22,7 +20,6 @@ def answer_question(question):
             "sources": []
         }
 
-    # 2. Retrieve relevant chunks.
     start = time.perf_counter()
 
     results = search_all_documents(
@@ -35,14 +32,12 @@ def answer_question(question):
 
     print(f"Retrieval: {time.perf_counter() - start:.2f}s")
 
-    # 3. Reject irrelevant questions.
     if not results:
         return {
             "answer": "I couldn't find relevant information in the uploaded documents.",
             "sources": []
         }
 
-    # 4. Prepare context and sources.
     context_parts = []
     sources = []
 
@@ -70,27 +65,41 @@ def answer_question(question):
 
     context = "\n\n".join(context_parts)
 
-    # 5. Prepare prompt.
     prompt = f"""
 You are KnowledgeDesk, an internal company help desk.
 
-Answer using ONLY the provided document context.
+Answer the user's question using ONLY the provided document context.
 
-Use information only when it directly supports the answer.
+STRICT RULES:
 
-If the context does not contain the answer, say:
+1. First, check whether the context contains information relevant to the question.
+
+2. If the context contains information that answers the question:
+   - Give a clear and direct answer using that information.
+   - Include all relevant details.
+   - DO NOT say that the information could not be found.
+   - DO NOT append any fallback message.
+
+3. If the context answers only part of the question:
+   - Explain the information that is available.
+   - Clearly mention which specific details are not available.
+
+4. If the context contains no information relevant to the question, respond exactly:
 "I couldn't find this information in the uploaded documents."
 
-Do not invent facts.
+5. Never invent facts or use outside knowledge.
+
+6. Do not contradict information already provided in your answer.
 
 Document context:
 {context}
 
 User question:
 {question}
+
+Answer:
 """
 
-    # 6. Generate answer using Gemini.
     start = time.perf_counter()
 
     client = get_gemini_client()
@@ -103,6 +112,11 @@ User question:
     print(f"Gemini response: {time.perf_counter() - start:.2f}s")
 
     answer = response.text or "Gemini returned an empty response."
+
+    fallback = "I couldn't find this information in the uploaded documents."
+
+    if fallback in answer and answer.strip() != fallback:
+        answer = answer.replace(fallback, "").strip()
 
     print(f"Total time: {time.perf_counter() - total_start:.2f}s")
 

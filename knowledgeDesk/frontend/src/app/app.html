@@ -22,62 +22,79 @@
 
         <p class="section-title">WORKSPACE</p>
 
-        <div class="sidebar-item active">
+        <div
+          class="sidebar-item"
+          [class.active]="activeView === 'chat'"
+          (click)="openChat()"
+          role="button"
+        >
           <span>◈</span>
           Chat
         </div>
 
-        <div class="sidebar-item">
+        <div
+          class="sidebar-item"
+          [class.active]="activeView === 'documents'"
+          (click)="openDocuments()"
+          role="button"
+        >
           <span>▤</span>
           Documents
         </div>
 
       </div>
 
-      <div class="sidebar-section conversation-section">
+      @if (activeView === 'chat') {
 
-        <p class="section-title">YOUR CONVERSATIONS</p>
+        <div class="sidebar-section conversation-section">
 
-        @if (isLoadingConversations) {
-          <p class="empty-text">Loading conversations...</p>
-        }
+          <p class="section-title">YOUR CONVERSATIONS</p>
 
-        @else if (conversations.length === 0) {
-          <p class="empty-text">No conversations yet.</p>
-        }
+          @if (isLoadingConversations) {
+            <p class="empty-text">Loading conversations...</p>
+          }
 
-        @else {
+          @else if (conversations.length === 0) {
+            <p class="empty-text">No conversations yet.</p>
+          }
 
-          @for (conversation of conversations; track conversation.id) {
+          @else {
 
-            <div class="conversation-item"
-     [class.active]="activeConversationId === conversation.id">
+            @for (conversation of conversations; track conversation.id) {
 
-  <button
-    class="conversation-select"
-    (click)="selectConversation(conversation.id)"
-  >
-    <span>◷</span>
-    <span class="conversation-title">
-      {{ conversation.title }}
-    </span>
-  </button>
+              <div
+                class="conversation-item"
+                [class.active]="activeConversationId === conversation.id"
+              >
 
-  <button
-    class="delete-conversation"
-    title="Delete conversation"
-    (click)="deleteConversation(conversation.id)"
-  >
-    ×
-  </button>
+                <button
+                  class="conversation-select"
+                  (click)="selectConversation(conversation.id)"
+                >
+                  <span>◷</span>
 
-</div>
+                  <span class="conversation-title">
+                    {{ conversation.title }}
+                  </span>
+                </button>
+
+                <button
+                  class="delete-conversation"
+                  title="Delete conversation"
+                  (click)="deleteConversation(conversation.id)"
+                >
+                  ×
+                </button>
+
+              </div>
+
+            }
 
           }
 
-        }
+        </div>
 
-      </div>
+      }
 
       <div class="sidebar-footer">
 
@@ -103,96 +120,258 @@
 
     <main class="main-content">
 
-      <header class="topbar">
+      @if (activeView === 'chat') {
 
-        <div>
-          <h2>Assistant</h2>
-          <p>Ask questions about your company knowledge</p>
-        </div>
+        <header class="topbar">
 
-        <div class="status">
-          <span class="status-dot"></span>
-          Ready
-        </div>
+          <div>
+            <h2>Assistant</h2>
+            <p>Ask questions about your company knowledge</p>
+          </div>
 
-      </header>
+          <div class="status">
+            <span class="status-dot"></span>
+            Ready
+          </div>
 
-      <section class="chat-area">
+        </header>
 
-        @if (errorMessage) {
-          <p class="error-message">{{ errorMessage }}</p>
-        }
+        <section class="chat-area">
 
-        <div class="messages">
-
-          @if (isLoadingMessages) {
-            <p class="empty-text">Loading messages...</p>
+          @if (errorMessage) {
+            <p class="error-message">{{ errorMessage }}</p>
           }
 
-          @else {
+          <div class="messages">
 
-            @for (message of messages; track message.id) {
+            @if (isLoadingMessages) {
+              <p class="empty-text">Loading messages...</p>
+            }
 
-              <div
-                class="message-row"
-                [class.user-row]="message.role === 'user'"
-              >
+            @else {
 
-                @if (message.role === 'assistant') {
-                  <div class="message-avatar">K</div>
-                }
+              @for (message of messages; track message.id) {
 
-                <div class="message-content">
+                <div
+                  class="message-row"
+                  [class.user-row]="message.role === 'user'"
+                >
 
-                  <small>
-                    {{ message.role === 'user' ? 'You' : 'KnowledgeDesk' }}
-                  </small>
+                  @if (message.role === 'assistant') {
+                    <div class="message-avatar">K</div>
+                  }
 
-                  <div class="message-bubble">
-                    {{ message.content }}
+                  <div class="message-content">
+
+                    <small>
+                      {{ message.role === 'user' ? 'You' : 'KnowledgeDesk' }}
+                    </small>
+
+                    <div class="message-bubble">
+                      {{ message.content }}
+                    </div>
+
                   </div>
+
+                  @if (message.role === 'user') {
+                    <div class="user-avatar">
+                      {{ username.charAt(0).toUpperCase() }}
+                    </div>
+                  }
 
                 </div>
 
-                @if (message.role === 'user') {
-                  <div class="user-avatar">
-                    {{ username.charAt(0).toUpperCase() }}
-                  </div>
-                }
+              }
 
+            }
+
+          </div>
+
+          <form class="input-area" (ngSubmit)="sendMessage()">
+
+            <input
+              type="text"
+              name="question"
+              [(ngModel)]="question"
+              placeholder="Ask KnowledgeDesk anything..."
+              autocomplete="off"
+              [disabled]="activeConversationId === null || isLoadingMessages || isSendingMessage"
+            />
+
+            <button
+              type="submit"
+              [disabled]="!question.trim() || activeConversationId === null || isSendingMessage"
+            >
+              {{ isSendingMessage ? 'Sending...' : 'Send ↑' }}
+            </button>
+
+          </form>
+
+          <p class="disclaimer">
+            KnowledgeDesk can make mistakes. Verify important information.
+          </p>
+
+        </section>
+
+      }
+
+      @if (activeView === 'documents') {
+
+        <header class="topbar">
+
+          <div>
+            <h2>Documents</h2>
+            <p>Manage documents used by KnowledgeDesk</p>
+          </div>
+
+        </header>
+
+        <section class="documents-area">
+
+          <div class="documents-heading">
+            <h2>Document Library</h2>
+            <p>Upload company documents to make their content searchable.</p>
+          </div>
+
+          <div class="upload-card">
+
+            <h3>Upload a document</h3>
+
+            <form (ngSubmit)="uploadDocument()">
+
+              <label for="documentTitle">Document title</label>
+
+              <input
+                id="documentTitle"
+                type="text"
+                name="documentTitle"
+                [(ngModel)]="documentTitle"
+                placeholder="Enter document title"
+                required
+              />
+
+              <label for="documentDescription">Description</label>
+
+              <textarea
+                id="documentDescription"
+                name="documentDescription"
+                [(ngModel)]="documentDescription"
+                placeholder="Enter description (optional)"
+              ></textarea>
+
+              <label for="documentFile">Select PDF file</label>
+
+              <input
+                id="documentFile"
+                type="file"
+                accept=".pdf,application/pdf"
+                (change)="onFileSelected($event)"
+                required
+              />
+
+              @if (selectedFile) {
+                <p class="selected-file">
+                  Selected file: {{ selectedFile.name }}
+                </p>
+              }
+
+              <button
+                class="upload-button"
+                type="submit"
+                [disabled]="
+                  !documentTitle.trim() ||
+                  !selectedFile ||
+                  isUploadingDocument
+                "
+              >
+                {{ isUploadingDocument ? 'Uploading...' : 'Upload document' }}
+              </button>
+
+            </form>
+
+            @if (documentStatusMessage) {
+              <p class="success-message">
+                {{ documentStatusMessage }}
+              </p>
+            }
+
+            @if (documentErrorMessage) {
+              <p class="error-message">
+                {{ documentErrorMessage }}
+              </p>
+            }
+
+          </div>
+
+          <div class="uploaded-documents">
+
+            <div class="documents-list-heading">
+              <h3>Uploaded documents</h3>
+
+              <button
+                class="refresh-button"
+                type="button"
+                (click)="loadDocuments()"
+                [disabled]="isLoadingDocuments"
+              >
+                Refresh
+              </button>
+            </div>
+
+            @if (isLoadingDocuments) {
+
+              <p class="empty-text">Loading documents...</p>
+
+            }
+
+            @else if (documents.length === 0) {
+
+              <div class="empty-documents">
+                <p>No documents uploaded yet.</p>
+                <small>Your uploaded documents will appear here.</small>
               </div>
 
             }
 
-          }
+            @else {
 
-        </div>
+              @for (document of documents; track document.id) {
 
-        <form class="input-area" (ngSubmit)="sendMessage()">
+                <div class="document-card">
 
-          <input
-            type="text"
-            name="question"
-            [(ngModel)]="question"
-            placeholder="Ask KnowledgeDesk anything..."
-            autocomplete="off"
-            [disabled]="activeConversationId === null || isLoadingMessages"
-          />
+                  <div class="document-icon">PDF</div>
 
-          <button
-            type="submit"
-            [disabled]="!question.trim() || activeConversationId === null"
-          >
-            Send ↑
-          </button>
+                  <div class="document-details">
 
-        </form>
+                    <strong>{{ document.title }}</strong>
 
-        <p class="disclaimer">
-          KnowledgeDesk can make mistakes. Verify important information.
-        </p>
+                    <p>
+                      {{ document.description || 'No description provided' }}
+                    </p>
 
-      </section>
+                    <small>
+                      Uploaded by:
+                      {{ document.uploaded_by || 'Unknown' }}
+                    </small>
+
+                    <small>
+                      Uploaded on:
+                      {{ document.uploaded_at | date:'medium' }}
+                    </small>
+
+                  </div>
+
+                </div>
+
+              }
+
+            }
+
+          </div>
+
+        </section>
+
+      }
 
     </main>
 

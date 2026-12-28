@@ -107,13 +107,11 @@ def search_all_documents(
                     "document_id": document_id
                 })
 
-    # Sort by best matching distance.
     all_results.sort(key=lambda item: item["score"])
 
     if not all_results:
         return []
 
-    # Keep chunks close to the best matching distance.
     best_score = all_results[0]["score"]
 
     filtered_results = [
@@ -121,7 +119,6 @@ def search_all_documents(
         if item["score"] <= best_score + relative_distance
     ]
 
-    # Limit chunks per document.
     selected_results = []
     document_chunk_counts = {}
 

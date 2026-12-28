@@ -1,0 +1,13 @@
+<p>directive-control-flow works!</p>
+<h1 *ngIf="var1 == 'visible'">
+    hey there
+</h1>
+<button class="bg-danger" (click)="setvar()">show</button>
+<button (click)="setvarhidden()">hide</button>
+@if (var1=='visible') {
+    <h1 class="bg-success">
+    test 2 </h1>
+}
+@else {
+    <h1>hidden div</h1>
+}

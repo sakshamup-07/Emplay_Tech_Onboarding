@@ -1,5 +1,11 @@
 
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  inject
+} from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { AuthService } from './auth.service';
 
@@ -20,13 +26,23 @@ export class LoginComponent {
   password = '';
   errorMessage = '';
   isLoading = false;
+  showPassword = false;
+
+  focusPassword(
+    event: Event,
+    passwordInput: HTMLInputElement
+  ): void {
+    event.preventDefault();
+    passwordInput.focus();
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
+  }
 
   submitLogin(): void {
 
-    console.log('[DEBUG] submitLogin() called');
-
     if (!this.username.trim() || !this.password) {
-      console.log('[DEBUG] Missing username or password');
       this.errorMessage = 'Username and password are required.';
       return;
     }
@@ -34,13 +50,9 @@ export class LoginComponent {
     this.isLoading = true;
     this.errorMessage = '';
 
-    console.log('[DEBUG] Requesting CSRF token');
-
     this.authService.getCsrfToken().subscribe({
 
       next: () => {
-
-        console.log('[DEBUG] CSRF token received. Sending login request');
 
         this.authService.login(
           this.username.trim(),
@@ -48,15 +60,11 @@ export class LoginComponent {
         ).subscribe({
 
           next: (response) => {
-            console.log('[DEBUG] Login successful:', response.username);
-
             this.isLoading = false;
             this.loginSuccess.emit(response.username);
           },
 
           error: (error) => {
-            console.log('[DEBUG] Login request failed:', error.status);
-
             this.isLoading = false;
             this.errorMessage =
               error.error?.error || 'Login failed. Please try again.';
@@ -66,11 +74,10 @@ export class LoginComponent {
 
       },
 
-      error: (error) => {
-        console.log('[DEBUG] CSRF request failed:', error.status);
-
+      error: () => {
         this.isLoading = false;
-        this.errorMessage = 'Could not connect to the authentication server.';
+        this.errorMessage =
+          'Could not connect to the authentication server.';
       }
 
     });

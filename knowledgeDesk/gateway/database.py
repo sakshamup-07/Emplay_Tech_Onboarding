@@ -1,3 +1,4 @@
+
 import os
 from pathlib import Path
 
@@ -86,6 +87,36 @@ async def create_user_message(pool, conversation_id, content):
                 """,
                 conversation_id,
                 "user",
+                content
+            )
+
+            await connection.execute(
+                """
+                UPDATE conversations_conversation
+                SET updated_at = NOW()
+                WHERE id = $1
+                """,
+                conversation_id
+            )
+
+        return dict(message)
+
+
+async def create_assistant_message(pool, conversation_id, content):
+
+    async with pool.acquire() as connection:
+
+        async with connection.transaction():
+
+            message = await connection.fetchrow(
+                """
+                INSERT INTO conversations_message
+                    (conversation_id, role, content, created_at)
+                VALUES ($1, $2, $3, NOW())
+                RETURNING id, conversation_id, role, content, created_at
+                """,
+                conversation_id,
+                "assistant",
                 content
             )
 

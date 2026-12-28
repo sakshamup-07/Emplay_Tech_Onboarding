@@ -20,15 +20,12 @@ def route_question(state: KnowledgeDeskState):
 
 builder = StateGraph(KnowledgeDeskState)
 
-# Register nodes.
 builder.add_node("classifier", classify_question)
 builder.add_node("document", answer_from_documents)
 builder.add_node("relationship", answer_from_graph)
 
-# Starting point.
 builder.add_edge(START, "classifier")
 
-# Choose the appropriate branch.
 builder.add_conditional_edges(
     "classifier",
     route_question,
@@ -38,7 +35,6 @@ builder.add_conditional_edges(
     }
 )
 
-# Both branches finish the workflow.
 builder.add_edge("document", END)
 builder.add_edge("relationship", END)
 
