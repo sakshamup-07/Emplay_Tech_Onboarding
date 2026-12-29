@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -28,13 +29,11 @@ import {
   DocumentService,
   UploadedDocument
 } from './document.service';
-import { DatePipe } from '@angular/common';
-
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule, LoginComponent ,DatePipe],
+  imports: [FormsModule, LoginComponent, DatePipe],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
@@ -65,6 +64,10 @@ export class App implements OnInit {
 
   errorMessage = '';
 
+  // Theme
+
+  theme: 'light' | 'dark' = 'light';
+
   // Document section
 
   activeView: 'chat' | 'documents' = 'chat';
@@ -82,6 +85,12 @@ export class App implements OnInit {
   documentErrorMessage = '';
 
   ngOnInit(): void {
+
+    // Restore the previously selected theme.
+    this.theme =
+      localStorage.getItem('knowledgedesk-theme') === 'dark'
+        ? 'dark'
+        : 'light';
 
     this.webSocketService.messages$.subscribe(response => {
       this.handleGatewayResponse(response);
@@ -106,6 +115,15 @@ export class App implements OnInit {
         }
 
       });
+  }
+
+  // Theme methods
+
+  toggleTheme(): void {
+
+    this.theme = this.theme === 'light' ? 'dark' : 'light';
+
+    localStorage.setItem('knowledgedesk-theme', this.theme);
   }
 
   connectGateway(): Promise<void> {

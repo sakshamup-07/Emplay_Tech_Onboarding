@@ -1,5 +1,5 @@
 
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { Subject } from 'rxjs';
 
 export interface MessageSource {
@@ -40,6 +40,8 @@ export class WebSocketService {
 
   messages$ = this.messageSubject.asObservable();
 
+  constructor(private ngZone: NgZone) {}
+
   connect(): Promise<void> {
 
     if (this.socket?.readyState === WebSocket.OPEN) {
@@ -62,8 +64,10 @@ export class WebSocketService {
       this.socket = new WebSocket(url);
 
       this.socket.onopen = () => {
-        console.log('WebSocket connected.');
-        resolve();
+        this.ngZone.run(() => {
+          console.log('WebSocket connected.');
+          resolve();
+        });
       };
 
       this.socket.onmessage = (event) => {
@@ -72,9 +76,10 @@ export class WebSocketService {
 
           const response: GatewayResponse = JSON.parse(event.data);
 
-          console.log('Gateway response:', response);
-
-          this.messageSubject.next(response);
+          this.ngZone.run(() => {
+            console.log('Gateway response:', response);
+            this.messageSubject.next(response);
+          });
 
         } catch (error) {
 
@@ -85,12 +90,16 @@ export class WebSocketService {
       };
 
       this.socket.onerror = () => {
-        reject(new Error('WebSocket connection failed.'));
+        this.ngZone.run(() => {
+          reject(new Error('WebSocket connection failed.'));
+        });
       };
 
       this.socket.onclose = () => {
-        console.log('WebSocket disconnected.');
-        this.socket = null;
+        this.ngZone.run(() => {
+          console.log('WebSocket disconnected.');
+          this.socket = null;
+        });
       };
 
     });

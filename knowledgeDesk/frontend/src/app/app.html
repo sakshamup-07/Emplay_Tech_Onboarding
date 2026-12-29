@@ -1,7 +1,7 @@
 
 @if (isAuthenticated) {
 
-  <div class="app-container">
+  <div class="app-container" [class.dark-theme]="theme === 'dark'">
 
     <aside class="sidebar">
 
@@ -27,6 +27,8 @@
           [class.active]="activeView === 'chat'"
           (click)="openChat()"
           role="button"
+          tabindex="0"
+          (keydown.enter)="openChat()"
         >
           <span>◈</span>
           Chat
@@ -37,6 +39,8 @@
           [class.active]="activeView === 'documents'"
           (click)="openDocuments()"
           role="button"
+          tabindex="0"
+          (keydown.enter)="openDocuments()"
         >
           <span>▤</span>
           Documents
@@ -126,12 +130,27 @@
 
           <div>
             <h2>Assistant</h2>
-            <p>Ask questions about your company knowledge</p>
+            <p>Your company knowledge, all in one place.</p>
           </div>
 
-          <div class="status">
-            <span class="status-dot"></span>
-            Ready
+          <div class="topbar-actions">
+
+            <button
+              class="theme-toggle"
+              type="button"
+              (click)="toggleTheme()"
+              [attr.aria-label]="theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+              [title]="theme === 'light' ? 'Dark mode' : 'Light mode'"
+            >
+              <span>{{ theme === 'light' ? '☾' : '☀' }}</span>
+              {{ theme === 'light' ? 'Dark mode' : 'Light mode' }}
+            </button>
+
+            <div class="status">
+              <span class="status-dot"></span>
+              Ready
+            </div>
+
           </div>
 
         </header>
@@ -193,7 +212,7 @@
               type="text"
               name="question"
               [(ngModel)]="question"
-              placeholder="Ask KnowledgeDesk anything..."
+              placeholder="Message KnowledgeDesk..."
               autocomplete="off"
               [disabled]="activeConversationId === null || isLoadingMessages || isSendingMessage"
             />
@@ -208,7 +227,7 @@
           </form>
 
           <p class="disclaimer">
-            KnowledgeDesk can make mistakes. Verify important information.
+            KnowledgeDesk can make mistakes. Verify important information. 
           </p>
 
         </section>
@@ -221,7 +240,22 @@
 
           <div>
             <h2>Documents</h2>
-            <p>Manage documents used by KnowledgeDesk</p>
+            <p>Manage your company's knowledge sources.</p>
+          </div>
+
+          <div class="topbar-actions">
+
+            <button
+              class="theme-toggle"
+              type="button"
+              (click)="toggleTheme()"
+              [attr.aria-label]="theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'"
+              [title]="theme === 'light' ? 'Dark mode' : 'Light mode'"
+            >
+              <span>{{ theme === 'light' ? '☾' : '☀' }}</span>
+              {{ theme === 'light' ? 'Dark mode' : 'Light mode' }}
+            </button>
+
           </div>
 
         </header>
