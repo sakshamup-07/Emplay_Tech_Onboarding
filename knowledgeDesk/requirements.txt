@@ -18,3 +18,4 @@ langgraph
 
 pytest
 neo4j
+langchain-google-genai

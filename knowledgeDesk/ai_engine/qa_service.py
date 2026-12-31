@@ -1,8 +1,10 @@
+
 import time
 
 from documents.models import Document
 
 from ai_engine.llm import get_gemini_client
+from ai_engine.query_expansion import expand_query
 from ai_engine.vector_store import search_all_documents, MAX_DISTANCE
 
 
@@ -20,11 +22,21 @@ def answer_question(question):
             "sources": []
         }
 
+    # Step 1: Expand the user's question.
+    start = time.perf_counter()
+
+    search_queries = expand_query(question)
+
+    print(
+        f"Query expansion: {time.perf_counter() - start:.2f}s"
+    )
+
+    # Step 2: Search FAISS using the original and expanded queries.
     start = time.perf_counter()
 
     results = search_all_documents(
         document_ids,
-        question,
+        search_queries,
         k=3,
         max_distance=MAX_DISTANCE,
         max_chunks_per_document=2
@@ -38,6 +50,7 @@ def answer_question(question):
             "sources": []
         }
 
+    # Step 3: Prepare context and sources.
     context_parts = []
     sources = []
 
@@ -65,6 +78,7 @@ def answer_question(question):
 
     context = "\n\n".join(context_parts)
 
+    # Step 4: Generate the final answer using Gemini.
     prompt = f"""
 You are KnowledgeDesk, an internal company help desk.
 
